@@ -77,8 +77,11 @@ final class GlassController: NSObject {
         session?.store.activeTool = draw ? .freehand : .select
     }
 
+    /// The glass may already show while another app has the keyboard, so the panel takes it first:
+    /// otherwise the new note's editor opens but typing goes to the other app.
     func addNote() {
         show()
+        panel?.makeKeyAndOrderFront(nil)
         pane?.addNote()
     }
 

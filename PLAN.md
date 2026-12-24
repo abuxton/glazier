@@ -18,6 +18,9 @@ files: [Vendor/Noda/**, Sources/Glazier/Ink/**, Sources/Glazier/Notes/**, Tests/
 - [x] Prove notes come back after a restart {#canvas-notes-restart}
   tech: NoteTests save and reload; FEAT-13.2
   by: claude
+- [x] Type straight into a note added from the menu bar {#canvas-notes-menu-typing}
+  tech: GlassController.addNote makes the panel key; FEAT-13.3 finding F1
+  by: claude
 - [ ] Open links written in notes {#canvas-note-links}
   tech: detect URLs in sticky-note text, open with NSWorkspace; GitHub #22, FEAT-15
   from: roadmap
