@@ -1,3 +1,38 @@
+# Glazier
+
+A native macOS glass board: a Liquid Glass panel on the desktop to draw on, and
+later to hold widgets, pins and diagrams. It is for the owner's own Mac first,
+with an iPad as an extended display. Read `PLAN.md` for what exists and what is next.
+
+## Standards
+
+- Swift 6 with strict concurrency. AppKit first; SwiftUI only where it clearly helps.
+- Low memory and one small process. Menu bar app, no Dock icon.
+- No polling where a system event exists. Hidden glass does no drawing.
+- No network requests unless a feature needs them.
+- Small files with one job each. No force unwraps. Focused tests.
+- Reuse permissively licensed open source, and record it in `THIRD_PARTY.md`.
+- Change `Vendor/Noda` as little as possible, so changes could be offered upstream.
+  Glazier's own additions there say so at the top of the file.
+
+## Commands
+
+```bash
+swift build -c release            # build
+swift test                        # test
+.build/release/Glazier            # run; --hidden starts with the glass hidden
+footprint "$(pgrep -x Glazier)"   # memory of the running app
+ps -o time= -p "$(pgrep -x Glazier)"   # processor time; read twice, 30 s apart
+```
+
+Set `GLAZIER_DATA_DIR=tmp/data` when trying things out, to leave the real board alone.
+
+## Working here
+
+- Work is tracked in GitHub issues. Matching `untl` tickets are planned; `untl`
+  publishes to GitHub, so don't set it up without the owner's say so.
+- Nothing is pushed without the owner's say so. Never push to `main`.
+- Temporary files go in `tmp/`, which is not committed.
 
 <!-- agenttrail -->
 ## agenttrail plan convention

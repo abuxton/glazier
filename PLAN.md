@@ -3,12 +3,12 @@
 ## Draw on an endless board {#canvas}
 tech: Noda's canvas as library targets NodaCore and NodaCanvas; GitHub #2
 files: [Vendor/Noda/**, THIRD_PARTY.md]
-- [~] Split Noda's canvas into a reusable library {#canvas-split}
+- [x] Split Noda's canvas into a reusable library {#canvas-split}
   tech: GitHub #2
   by: claude
-- [ ] Let the glass show through behind drawings {#canvas-clear}
+- [x] Let the glass show through behind drawings {#canvas-clear}
   tech: drawsBackground option in CanvasRenderer; GitHub #2
-  from: agent
+  by: claude
 - [ ] Show architecture diagrams you can move and follow {#canvas-diagrams}
   tech: Mermaid import; GitHub #9
   from: roadmap
@@ -18,12 +18,12 @@ tech: NSPanel + NSGlassEffectView
 needs: [canvas]
 links: [controls, boards]
 files: [Sources/Glazier/Glass/**, Tests/GlazierTests/DisplayPlacementTests.swift]
-- [ ] Show one resizable glass pane with the board on it {#glass-panel}
+- [~] Show one resizable glass pane with the board on it {#glass-panel}
   tech: GitHub #1
-  from: agent
-- [ ] Move the glass to another display and fit it there {#glass-display}
+  by: claude
+- [x] Move the glass to another display and fit it there {#glass-display}
   tech: DisplayPlacement; GitHub #1, #11
-  from: agent
+  by: claude
 - [ ] Open several panes at once {#glass-panes}
   tech: GitHub #4
   from: roadmap
@@ -38,20 +38,20 @@ files: [Sources/Glazier/Glass/**, Tests/GlazierTests/DisplayPlacementTests.swift
 tech: NSStatusItem, RegisterEventHotKey
 links: [glass]
 files: [Sources/Glazier/Controls/**, Sources/Glazier/main.swift, Sources/Glazier/AppController.swift]
-- [ ] Show, hide, draw, move and quit from a menu bar icon {#controls-menu}
+- [x] Show, hide, draw, move and quit from a menu bar icon {#controls-menu}
   tech: GitHub #3
-  from: agent
-- [ ] Show or hide the glass with Option+Shift+G {#controls-hotkey}
+  by: claude
+- [~] Show or hide the glass with Option+Shift+G {#controls-hotkey}
   tech: GitHub #3
-  from: agent
+  by: claude
 
 ## Save the board and bring it back {#boards}
 tech: JSON in Application Support
 needs: [canvas]
 files: [Sources/Glazier/Boards/**, Tests/GlazierTests/BoardSessionTests.swift]
-- [ ] Save drawings and load them next time {#boards-save}
+- [x] Save drawings and load them next time {#boards-save}
   tech: GitHub #1
-  from: agent
+  by: claude
 - [ ] Export and import the setup as a file {#boards-export}
   tech: GitHub #10
   from: roadmap
@@ -79,9 +79,9 @@ needs: [glass, boards]
 tech: measurements and standards
 needs: [glass]
 files: [scripts/**, docs/**, CLAUDE.md, AGENTS.md]
-- [ ] Measure memory, processor use and size {#budget-measure}
+- [~] Measure memory, processor use and size {#budget-measure}
   tech: footprint, ps; GitHub #1
-  from: agent
+  by: claude
 - [ ] Set a memory budget from the measurements {#budget-set}
   tech: GitHub #12
   from: agent
@@ -90,3 +90,5 @@ files: [scripts/**, docs/**, CLAUDE.md, AGENTS.md]
 - 2026-12-24: native Mac app built from Noda's MIT-licensed canvas; chosen by the owner
 - 2026-12-24: Noda's code is copied in at a pinned commit, with its network, AI and Spotlight code compiled out
 - 2026-12-24: untl is not set up yet because it would publish tickets and an email address to this public repo; GitHub issues track the work until the owner decides
+- 2026-12-24: hiding the glass removes its views and drawing caches, so a hidden board draws nothing; the undo history stays in memory
+- 2026-12-24: glass, shortcut and memory tasks stay in progress until checked by eye on an unlocked screen
