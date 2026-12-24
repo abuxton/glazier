@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Where the glass sits on a display, held as fractions so that it fits displays of other sizes.
 struct DisplayPlacement: Equatable, Sendable {
-    static let minimumSize = CGSize(width: 320, height: 240)
+    static let minimumSize = CGSize(width: 480, height: 320)
 
     let display: Display
     private let fraction: CGRect

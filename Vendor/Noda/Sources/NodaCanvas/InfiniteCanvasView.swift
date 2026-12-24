@@ -7,6 +7,10 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
     var drawsBackground = true
     var showsAIActions = true
     var acceptsFirstClick = false
+    var penWidth: Double?
+    var drawBody: (@Sendable (CanvasElement, Bool, CGContext) -> Bool)?
+    /// Adds a note at a point, in place of the built-in sticky note and double-click text.
+    var addNote: ((Point2D) -> Void)?
 
     private enum InteractionMode {
         case none
@@ -125,7 +129,8 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
             alignmentGuides: alignmentGuides,
             draftElement: draftElement,
             darkMode: darkMode,
-            drawsBackground: drawsBackground
+            drawsBackground: drawsBackground,
+            drawBody: drawBody
         )
 
         CanvasRenderer.draw(
@@ -297,6 +302,7 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
     @objc private func contextDelete() { store.deleteSelectedElements() }
     @objc private func contextPasteHere() { store.pasteFromClipboard(at: lastRightClickWorld) }
     @objc private func contextAddStickyHere() {
+        if let addNote { return addNote(lastRightClickWorld) }
         let note = CanvasElement(
             kind: .stickyNote,
             frame: Rect2D(x: lastRightClickWorld.x - 92, y: lastRightClickWorld.y - 60, width: 192, height: 124),
@@ -570,6 +576,9 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
                         beginInlineEditing(for: hit.id)
                     }
                     return
+                } else if let addNote {
+                    addNote(world)
+                    return
                 } else {
                     let textEl = CanvasElement(
                         kind: .text,
@@ -725,7 +734,7 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
                 frame: Rect2D(origin: start, size: .zero),
                 points: [start],
                 strokeColor: store.defaultStrokeColor,
-                strokeWidth: max(store.defaultStrokeWidth, 2.5),
+                strokeWidth: penWidth ?? max(store.defaultStrokeWidth, 2.5),
                 strokeStyle: store.defaultStrokeStyle,
                 roughness: 0,
                 zIndex: store.nextZIndex()
@@ -1122,6 +1131,10 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
            !event.modifierFlags.contains(.control),
            let chars = event.charactersIgnoringModifiers?.uppercased() {
             if let matched = CanvasTool.allCases.first(where: { $0.shortcutKey == chars }) {
+                if matched == .stickyNote, let addNote {
+                    addNote(store.viewportCenterWorld)
+                    return
+                }
                 store.activeTool = matched
                 needsDisplay = true
                 return

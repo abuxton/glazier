@@ -29,8 +29,8 @@ Set `GLAZIER_DATA_DIR=tmp/data` when trying things out, to leave the real board 
 
 ## Working here
 
-- Work is tracked in GitHub issues. Matching `untl` tickets are planned; `untl`
-  publishes to GitHub, so don't set it up without the owner's say so.
+- Work is tracked in `untl` tickets, with copies in GitHub issues. Changes to
+  tickets are published to GitHub. Check both for duplicates before adding one.
 - Nothing is pushed without the owner's say so. Never push to `main`.
 - Temporary files go in `tmp/`, which is not committed.
 

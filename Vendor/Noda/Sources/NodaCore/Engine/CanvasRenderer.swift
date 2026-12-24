@@ -18,6 +18,8 @@ public struct CanvasRenderOverlay: Sendable {
     public var draftElement: CanvasElement?
     public var darkMode: Bool
     public var drawsBackground: Bool
+    /// Draws an element's body in place of the built-in look. Returns false to leave it to the renderer.
+    public var drawBody: (@Sendable (_ element: CanvasElement, _ isDraft: Bool, _ context: CGContext) -> Bool)?
 
     public init(
         selectedIDs: Set<UUID> = [],
@@ -34,7 +36,8 @@ public struct CanvasRenderOverlay: Sendable {
         alignmentGuides: [AlignmentGuide] = [],
         draftElement: CanvasElement? = nil,
         darkMode: Bool = false,
-        drawsBackground: Bool = true
+        drawsBackground: Bool = true,
+        drawBody: (@Sendable (CanvasElement, Bool, CGContext) -> Bool)? = nil
     ) {
         self.selectedIDs = selectedIDs
         self.highlightedSearchIDs = highlightedSearchIDs
@@ -51,6 +54,7 @@ public struct CanvasRenderOverlay: Sendable {
         self.draftElement = draftElement
         self.darkMode = darkMode
         self.drawsBackground = drawsBackground
+        self.drawBody = drawBody
     }
 }
 
@@ -297,6 +301,17 @@ public enum CanvasRenderer {
             context.translateBy(x: c.x, y: c.y)
             context.rotate(by: element.rotation)
             context.translateBy(x: -c.x, y: -c.y)
+        }
+
+        var element = element
+        if overlay.drawBody?(element, overlay.draftElement?.id == element.id, context) == true {
+            if element.kind == .freehand {
+                context.restoreGState()
+                return
+            }
+            element.textColor = element.textColor ?? element.strokeColor
+            element.strokeColor = .clear
+            element.fillStyle = .none
         }
 
         let isInlineEditingText = (overlay.editingElementID == element.id && overlay.editingTableCell == nil)
