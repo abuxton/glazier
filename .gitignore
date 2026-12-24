@@ -1,0 +1,5 @@
+.build/
+tmp/
+.DS_Store
+.agenttrail/
+.claude/settings.local.json
