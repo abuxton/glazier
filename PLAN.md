@@ -15,6 +15,12 @@ files: [Vendor/Noda/**, Sources/Glazier/Ink/**, Sources/Glazier/Notes/**, Tests/
 - [x] Stick paper notes on the glass and type on them {#canvas-notes}
   tech: StickyNotes, PaperNote; GitHub #17, FEAT-13
   by: claude
+- [x] Prove notes come back after a restart {#canvas-notes-restart}
+  tech: NoteTests save and reload; FEAT-13.2
+  by: claude
+- [ ] Open links written in notes {#canvas-note-links}
+  tech: detect URLs in sticky-note text, open with NSWorkspace; GitHub #22, FEAT-15
+  from: roadmap
 - [ ] Show architecture diagrams you can move and follow {#canvas-diagrams}
   tech: Mermaid import; GitHub #9
   from: roadmap

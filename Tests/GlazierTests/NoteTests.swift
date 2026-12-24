@@ -44,6 +44,28 @@ struct NoteTests {
         #expect(store.document.elements.map(\.kind) == [.stickyNote])
     }
 
+    @Test func notesComeBackAfterARestart() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GlazierTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let first = BoardSession(directory: directory)
+        let notes = StickyNotes(store: first.store)
+        let note = notes.add(at: Point2D(x: 140, y: 90))
+        notes.recolorSelected(.pink)
+        first.store.updateSelectedElements { $0.text = "Ring the glazier" }
+        first.save()
+
+        let second = BoardSession(directory: directory)
+        let back = try #require(second.store.document.elements.first)
+        #expect(second.store.document.elements.count == 1)
+        #expect(back.id == note.id)
+        #expect(back.kind == .stickyNote)
+        #expect(back.text == "Ring the glazier")
+        #expect(back.fillColor == NoteColor.pink.color)
+        #expect(back.frame == note.frame)
+    }
+
     @Test func addingRecolouringAndDeletingCanBeUndone() {
         let notes = StickyNotes(store: store)
         let note = notes.add(at: Point2D(x: 0, y: 0))
