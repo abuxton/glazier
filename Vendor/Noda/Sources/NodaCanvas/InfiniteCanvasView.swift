@@ -1,6 +1,8 @@
 import AppKit
 import NodaCore
 
+// Changed by Glazier: the drawsBackground, penWidth, drawBody and addNote options, and the
+// places that use them. Everything else is Noda's own.
 @MainActor
 final class NodaCanvasNSView: NSView, NSTextViewDelegate {
     var store: BoardStore

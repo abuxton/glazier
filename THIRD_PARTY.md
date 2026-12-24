@@ -24,7 +24,7 @@ git diff --stat --diff-filter=M ":/vendor the parts of Noda" -- Vendor/Noda
 ```
 
 On the 24th of December 2026 that showed 3 of Noda's own files changed, with
-49 lines added and 46 removed (20 and 45 before the glass, pens and notes
+53 lines added and 46 removed (20 and 45 before the glass, pens and notes
 work):
 
 - `NodaCanvas/InfiniteCanvasView.swift`: options to skip the background, set

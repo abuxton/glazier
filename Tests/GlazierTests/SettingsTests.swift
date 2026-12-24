@@ -25,4 +25,13 @@ struct SettingsTests {
         try Data(#"{"glass":"stained"}"#.utf8).write(to: directory.appendingPathComponent("settings.json"))
         #expect(SettingsFile(directory: directory).load() == Settings())
     }
+
+    /// A folder where the file should be can't be read as data at all, unlike a file with a bad value.
+    @Test func settingsThatCantBeReadFallBackToTheDefaults() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(
+            at: directory.appendingPathComponent("settings.json"), withIntermediateDirectories: true
+        )
+        #expect(SettingsFile(directory: directory).load() == Settings())
+    }
 }

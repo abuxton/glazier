@@ -14,10 +14,11 @@ struct SettingsFile: Sendable {
         url = directory.appendingPathComponent("settings.json")
     }
 
-    /// Gives the defaults when there is no file yet, or it can't be read.
+    /// Gives the defaults when there is no file yet, or it can't be read. Only a missing file goes unlogged.
     func load() -> Settings {
-        guard let data = try? Data(contentsOf: url) else { return Settings() }
+        guard FileManager.default.fileExists(atPath: url.path) else { return Settings() }
         do {
+            let data = try Data(contentsOf: url)
             return try JSONDecoder().decode(Settings.self, from: data)
         } catch {
             Self.log.error("Using default settings: \(error.localizedDescription)")

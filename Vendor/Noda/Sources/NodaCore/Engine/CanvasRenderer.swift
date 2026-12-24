@@ -2,6 +2,8 @@ import AppKit
 import CoreGraphics
 import Foundation
 
+// Changed by Glazier: the drawsBackground and drawBody overlay options, and the places that use
+// them. Everything else is Noda's own.
 public struct CanvasRenderOverlay: Sendable {
     public var selectedIDs: Set<UUID>
     public var highlightedSearchIDs: Set<UUID>
