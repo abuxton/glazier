@@ -1,40 +1,12 @@
 import AppKit
 import NodaCore
-import SwiftUI
-
-struct InfiniteCanvasView: NSViewRepresentable {
-    var store: BoardStore
-
-    func makeNSView(context: Context) -> NodaCanvasNSView {
-        NodaCanvasNSView(store: store)
-    }
-
-    func updateNSView(_ nsView: NodaCanvasNSView, context: Context) {
-        _ = store.canvasRevision
-        _ = store.selectedIDs
-        _ = store.activeTool
-        _ = store.searchMatches
-        _ = store.activeSearchIndex
-        _ = store.document.renderStyle
-        _ = store.document.background
-        _ = store.document.themePreset
-        _ = store.document.activePageID
-        _ = store.pendingInlineEditID
-        nsView.store = store
-        if let pending = store.pendingInlineEditID {
-            store.pendingInlineEditID = nil
-            nsView.triggerInlineEdit(for: pending)
-        }
-        if nsView.isInlineEditing {
-            nsView.syncInlineEditorTypography()
-        }
-        nsView.needsDisplay = true
-    }
-}
 
 @MainActor
 final class NodaCanvasNSView: NSView, NSTextViewDelegate {
     var store: BoardStore
+    var drawsBackground = true
+    var showsAIActions = true
+    var acceptsFirstClick = false
 
     private enum InteractionMode {
         case none
@@ -67,6 +39,7 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
 
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { acceptsFirstClick }
     var isInlineEditing: Bool { editingElementID != nil }
 
     init(store: BoardStore) {
@@ -151,7 +124,8 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
             marqueeRect: marqueeRect,
             alignmentGuides: alignmentGuides,
             draftElement: draftElement,
-            darkMode: darkMode
+            darkMode: darkMode,
+            drawsBackground: drawsBackground
         )
 
         CanvasRenderer.draw(
@@ -231,7 +205,7 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
                 if el.kind != .image && el.kind != .table {
                     addMenuItem(menu, L10n.t("编辑文字"), #selector(contextEditText))
                 }
-                if !el.text.isEmpty {
+                if showsAIActions, !el.text.isEmpty {
                     addMenuItem(menu, L10n.t("✨ AI 拆解此节点为子架构"), #selector(contextAIExpand))
                 }
             }
@@ -258,8 +232,10 @@ final class NodaCanvasNSView: NSView, NSTextViewDelegate {
             addMenuItem(menu, L10n.t("在此创建思维导图 (M)"), #selector(contextAddMindMapHere))
             addMenuItem(menu, L10n.t("在此插入表格 (G)"), #selector(contextAddTableHere))
             menu.addItem(.separator())
-            addMenuItem(menu, L10n.t("✨ AI & Skills 架构工作室…"), #selector(contextOpenAI))
-            addMenuItem(menu, L10n.t("✨ AI 总结当前画布为便签"), #selector(contextAIExplain))
+            if showsAIActions {
+                addMenuItem(menu, L10n.t("✨ AI & Skills 架构工作室…"), #selector(contextOpenAI))
+                addMenuItem(menu, L10n.t("✨ AI 总结当前画布为便签"), #selector(contextAIExplain))
+            }
             addMenuItem(menu, L10n.t("一键整齐自动排版 (⇧⌘L)"), #selector(contextAutoLayout))
             menu.addItem(.separator())
             addMenuItem(menu, L10n.t("复制画布为 2× PNG (⇧⌘C)"), #selector(contextCopyPNG))

@@ -183,13 +183,7 @@ public enum L10n {
     public static func table(for language: AppLanguage) -> [String: String] {
         switch language {
         case .zhHans, .system: return [:]
-        case .zhHant: return TranslationsZhHant.strings
-        case .en: return TranslationsEN.strings
-        case .ja: return TranslationsJA.strings
-        case .ko: return TranslationsKO.strings
-        case .es: return TranslationsES.strings
-        case .de: return TranslationsDE.strings
-        case .fr: return TranslationsFR.strings
+        default: return TranslationsEN.strings
         }
     }
 }

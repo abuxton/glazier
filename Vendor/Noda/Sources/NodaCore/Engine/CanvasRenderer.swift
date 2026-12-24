@@ -17,6 +17,7 @@ public struct CanvasRenderOverlay: Sendable {
     public var alignmentGuides: [AlignmentGuide]
     public var draftElement: CanvasElement?
     public var darkMode: Bool
+    public var drawsBackground: Bool
 
     public init(
         selectedIDs: Set<UUID> = [],
@@ -32,7 +33,8 @@ public struct CanvasRenderOverlay: Sendable {
         marqueeRect: Rect2D? = nil,
         alignmentGuides: [AlignmentGuide] = [],
         draftElement: CanvasElement? = nil,
-        darkMode: Bool = false
+        darkMode: Bool = false,
+        drawsBackground: Bool = true
     ) {
         self.selectedIDs = selectedIDs
         self.highlightedSearchIDs = highlightedSearchIDs
@@ -48,6 +50,7 @@ public struct CanvasRenderOverlay: Sendable {
         self.alignmentGuides = alignmentGuides
         self.draftElement = draftElement
         self.darkMode = darkMode
+        self.drawsBackground = drawsBackground
     }
 }
 
@@ -64,8 +67,10 @@ public enum CanvasRenderer {
         let darkCanvas = resolvedBG.isDarkColor
 
         // 1. Background fill
-        context.setFillColor(resolvedBG.cgColor(darkCanvas: false))
-        context.fill(CGRect(origin: .zero, size: viewSize))
+        if overlay.drawsBackground {
+            context.setFillColor(resolvedBG.cgColor(darkCanvas: false))
+            context.fill(CGRect(origin: .zero, size: viewSize))
+        }
 
         // 2. Infinite background pattern in screen space
         drawBackgroundPattern(
