@@ -26,6 +26,7 @@ ps -o time= -p "$(pgrep -x Glazier)"   # processor time; read twice, 30 s apart
 ```
 
 Set `GLAZIER_DATA_DIR=tmp/data` when trying things out, to leave the real board alone.
+The glass then stays on the desktop it was opened on, instead of showing on all of them.
 
 ## Working here
 

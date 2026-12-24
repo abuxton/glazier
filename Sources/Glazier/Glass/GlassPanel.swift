@@ -2,7 +2,8 @@ import AppKit
 
 /// A borderless, resizable glass window that takes typing without bringing the app forward.
 final class GlassPanel: NSPanel {
-    init(frame: CGRect) {
+    /// - Parameter joinsAllSpaces: False keeps the glass on the desktop it was opened on.
+    init(frame: CGRect, joinsAllSpaces: Bool) {
         super.init(
             contentRect: frame,
             styleMask: [.borderless, .nonactivatingPanel, .resizable],
@@ -19,7 +20,7 @@ final class GlassPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         minSize = DisplayPlacement.minimumSize
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        collectionBehavior = joinsAllSpaces ? [.canJoinAllSpaces, .fullScreenAuxiliary] : []
     }
 
     override var canBecomeKey: Bool { true }

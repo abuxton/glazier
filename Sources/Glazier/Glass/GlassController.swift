@@ -106,7 +106,7 @@ final class GlassController: NSObject {
     }
 
     private func makePanel(frame: CGRect) -> GlassPanel {
-        let made = GlassPanel(frame: frame)
+        let made = GlassPanel(frame: frame, joinsAllSpaces: !BoardLocation.isTrial)
         made.delegate = self
         panel = made
         return made

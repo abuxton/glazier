@@ -14,7 +14,7 @@ struct CanvasTests {
 
     @Test func draggingWithTheDrawToolAddsAStroke() throws {
         let store = makeStore()
-        let panel = GlassPanel(frame: CGRect(origin: .zero, size: size))
+        let panel = GlassPanel(frame: CGRect(origin: .zero, size: size), joinsAllSpaces: false)
         let content = PaneView(size: size, store: store, style: .clear, ink: InkCache())
         panel.contentView = content
         content.layoutSubtreeIfNeeded()

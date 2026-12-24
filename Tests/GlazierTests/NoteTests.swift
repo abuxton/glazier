@@ -11,7 +11,7 @@ struct NoteTests {
         .appendingPathComponent("GlazierTests-\(UUID().uuidString)")).store
 
     private func makePane() -> (panel: GlassPanel, pane: PaneView) {
-        let panel = GlassPanel(frame: CGRect(origin: .zero, size: size))
+        let panel = GlassPanel(frame: CGRect(origin: .zero, size: size), joinsAllSpaces: false)
         let pane = PaneView(size: size, store: store, style: .clear, ink: InkCache())
         panel.contentView = pane
         pane.layoutSubtreeIfNeeded()
