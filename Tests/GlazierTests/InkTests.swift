@@ -43,4 +43,32 @@ struct InkTests {
         #expect(PenColor.allCases.count >= 9)
         #expect(Set(PenColor.allCases.map(\.color)).count == PenColor.allCases.count)
     }
+
+    /// The first version saved strokes in Noda's default ink, which Noda shows near-white on a dark canvas.
+    @Test(arguments: [false, true]) func oldStrokesStayReadableInDarkMode(darkMode: Bool) throws {
+        let stroke = CanvasElement(
+            kind: .freehand, frame: Rect2D(x: 20, y: 50, width: 160, height: 1),
+            points: (0..<40).map { Point2D(x: 20 + Double($0) * 4, y: 50) }, strokeColor: .ink, strokeWidth: 9
+        )
+        var document = BoardDocument(title: "Old board", themePreset: .adaptive)
+        document.elements = [stroke]
+
+        let width = 200, height = 100
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let context = try #require(CGContext(
+            data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        let ink = LiquidInk(cache: InkCache())
+        var overlay = CanvasRenderOverlay(darkMode: darkMode, drawsBackground: false)
+        overlay.drawBody = { element, isDraft, context in
+            ink.draw(element, isDraft: isDraft, in: context)
+            return true
+        }
+        CanvasRenderer.draw(document: document, in: context, viewSize: CGSize(width: width, height: height), overlay: overlay)
+
+        let red = Int(pixels[(50 * width + 100) * 4])
+        if darkMode { #expect(red > 160) } else { #expect(red < 100) }
+    }
 }

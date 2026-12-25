@@ -306,7 +306,12 @@ public enum CanvasRenderer {
         }
 
         var element = element
-        if overlay.drawBody?(element, overlay.draftElement?.id == element.id, context) == true {
+        // The body is drawn by the app, so hand it the default ink as this canvas shows it.
+        var body = element
+        if darkCanvas && body.strokeColor.hex == CanvasColor.ink.hex {
+            body.strokeColor = CanvasColor(hex: "#EDF2FC")
+        }
+        if overlay.drawBody?(body, overlay.draftElement?.id == element.id, context) == true {
             if element.kind == .freehand {
                 context.restoreGState()
                 return
