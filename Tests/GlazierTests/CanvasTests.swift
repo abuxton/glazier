@@ -14,9 +14,10 @@ struct CanvasTests {
 
     @Test func draggingWithTheDrawToolAddsAStroke() throws {
         let store = makeStore()
-        let panel = GlassPanel(frame: CGRect(origin: .zero, size: size))
-        let content = GlassContent.make(size: size, store: store)
-        panel.contentView = content.glass
+        let panel = GlassPanel(frame: CGRect(origin: .zero, size: size), joinsAllSpaces: false)
+        let content = PaneView(size: size, store: store, style: .clear, ink: InkCache())
+        panel.contentView = content
+        content.layoutSubtreeIfNeeded()
         store.activeTool = .freehand
 
         func event(_ type: NSEvent.EventType, _ x: CGFloat) throws -> NSEvent {

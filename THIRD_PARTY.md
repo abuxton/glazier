@@ -22,3 +22,14 @@ To see every change made to Noda's own files, compare with the commit titled
 ```bash
 git diff --stat --diff-filter=M ":/vendor the parts of Noda" -- Vendor/Noda
 ```
+
+On the 24th of December 2026 that showed 3 of Noda's own files changed, with
+58 lines added and 46 removed (20 and 45 before the glass, pens and notes
+work):
+
+- `NodaCanvas/InfiniteCanvasView.swift`: options to skip the background, set
+  the pen width, let Glazier draw an element's body and take over adding
+  sticky notes
+- `NodaCore/Engine/CanvasRenderer.swift`: passes the body-drawing option
+  through, and leaves out the background when asked
+- `NodaCore/Localization/AppLanguage.swift`: English only

@@ -5,7 +5,9 @@ import os
 /// Wires the parts together and saves on the way out.
 @MainActor
 final class AppController: NSObject, NSApplicationDelegate {
-    private let glass = GlassController { BoardSession(directory: BoardLocation.directory) }
+    private let glass = GlassController(settingsFile: SettingsFile(directory: BoardLocation.directory)) {
+        BoardSession(directory: BoardLocation.directory)
+    }
     private var statusMenu: StatusMenu?
     private var hotKey: HotKey?
 

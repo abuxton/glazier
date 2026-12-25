@@ -7,11 +7,26 @@ import NodaCore
 final class GlassController: NSObject {
     private let makeSession: () -> BoardSession
     private var session: BoardSession?
+    private let settingsFile: SettingsFile
+    private let ink = InkCache()
+    private let shadow = GlassShadow()
     private var panel: GlassPanel?
+    private var pane: PaneView?
     private var placement: DisplayPlacement?
 
-    init(makeSession: @escaping () -> BoardSession) {
+    /// The look of the glass. Remembered between launches.
+    var style: GlassStyle {
+        didSet {
+            guard style != oldValue else { return }
+            pane?.style = style
+            settingsFile.save(Settings(glass: style))
+        }
+    }
+
+    init(settingsFile: SettingsFile, makeSession: @escaping () -> BoardSession) {
+        self.settingsFile = settingsFile
         self.makeSession = makeSession
+        style = settingsFile.load().glass
         super.init()
         NotificationCenter.default.addObserver(
             self,
@@ -33,10 +48,13 @@ final class GlassController: NSObject {
         let store = openSession().store
         let panel = self.panel ?? makePanel(frame: frame)
         panel.setFrame(frame, display: false)
-        let content = GlassContent.make(size: frame.size, store: store)
-        panel.contentView = content.glass
+        let pane = PaneView(size: frame.size, store: store, style: style, ink: ink)
+        self.pane = pane
+        panel.contentView = pane
+        shadow.surround(panel.frame)
         panel.makeKeyAndOrderFront(nil)
-        panel.makeFirstResponder(content.canvas)
+        panel.addChildWindow(shadow, ordered: .below)
+        panel.makeFirstResponder(pane.canvas)
         rememberPlacement()
     }
 
@@ -44,8 +62,12 @@ final class GlassController: NSObject {
     func hide() {
         guard let panel, isVisible else { return }
         save()
+        panel.removeChildWindow(shadow)
+        shadow.orderOut(nil)
         panel.orderOut(nil)
         panel.contentView = nil
+        pane = nil
+        ink.removeAll()
         CanvasRenderCache.shared.clearAll()
     }
 
@@ -53,6 +75,14 @@ final class GlassController: NSObject {
         let draw = !isDrawing
         show()
         session?.store.activeTool = draw ? .freehand : .select
+    }
+
+    /// The glass may already show while another app has the keyboard, so the panel takes it first:
+    /// otherwise the new note's editor opens but typing goes to the other app.
+    func addNote() {
+        show()
+        panel?.makeKeyAndOrderFront(nil)
+        pane?.addNote()
     }
 
     func moveToNextDisplay() {
@@ -79,7 +109,7 @@ final class GlassController: NSObject {
     }
 
     private func makePanel(frame: CGRect) -> GlassPanel {
-        let made = GlassPanel(frame: frame)
+        let made = GlassPanel(frame: frame, joinsAllSpaces: !BoardLocation.isTrial)
         made.delegate = self
         panel = made
         return made
@@ -113,6 +143,10 @@ final class GlassController: NSObject {
 
 extension GlassController: NSWindowDelegate {
     func windowDidMove(_ notification: Notification) { rememberUserChange() }
+    func windowDidResize(_ notification: Notification) {
+        if let panel { shadow.surround(panel.frame) }
+    }
+
     func windowDidEndLiveResize(_ notification: Notification) { rememberUserChange() }
 
     /// macOS also moves windows when a display goes away. Those moves are not the user's choice, so skip them.
@@ -123,7 +157,11 @@ extension GlassController: NSWindowDelegate {
 }
 
 extension GlassController {
-    @objc func undoBoard(_ sender: Any?) { session?.store.undo() }
+    @objc func undoBoard(_ sender: Any?) {
+        NodaCanvas.commitPendingEdits()
+        session?.store.undo()
+    }
+
     @objc func redoBoard(_ sender: Any?) { session?.store.redo() }
     @objc func copy(_ sender: Any?) { session?.store.copySelectedElements() }
     @objc func paste(_ sender: Any?) { session?.store.pasteFromClipboard() }

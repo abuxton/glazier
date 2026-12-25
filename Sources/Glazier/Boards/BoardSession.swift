@@ -17,6 +17,8 @@ final class BoardSession {
         )
         store = BoardStore(workspace: workspace, loadInitialWorkspace: false)
         store.document = Self.load(file) ?? Self.emptyBoard()
+        store.document.background = .plain // Glass has no grid.
+        store.defaultStrokeColor = PenColor.cyan.color
         store.currentFileURL = file
         store.selectPage(store.document.activePageID)
     }
@@ -30,7 +32,7 @@ final class BoardSession {
     }
 
     private static func emptyBoard() -> BoardDocument {
-        BoardDocument(title: "Glazier", themePreset: .adaptive)
+        BoardDocument(title: "Glazier", background: .plain, themePreset: .adaptive)
     }
 
     private static func load(_ file: URL) -> BoardDocument? {

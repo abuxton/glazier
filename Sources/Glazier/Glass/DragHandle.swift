@@ -16,7 +16,11 @@ final class DragHandle: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let grip = NSRect(x: bounds.midX - 18, y: bounds.midY - 2, width: 36, height: 4)
-        NSColor.tertiaryLabelColor.setFill()
-        NSBezierPath(roundedRect: grip, xRadius: 2, yRadius: 2).fill()
+        let shape = NSBezierPath(roundedRect: grip, xRadius: 2, yRadius: 2)
+        // Light with a dark outline, to show over any desktop.
+        NSColor(white: 1, alpha: 0.8).setFill()
+        NSColor(white: 0, alpha: 0.4).setStroke()
+        shape.fill()
+        shape.stroke()
     }
 }
